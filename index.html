@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banco de Dados | Do Problema à Modelagem</title>
+  <meta name="description" content="Apresentação web interativa sobre modelagem de banco de dados para FIC/PRONATEC." />
+  <style>
+    :root{
+      --bg:#050816; --bg2:#0b1227; --panel:#111a33; --panel2:#17223f; --text:#f4f7fb; --muted:#a9b6cc;
+      --primary:#6ee7f9; --secondary:#a78bfa; --green:#86efac; --yellow:#fde68a; --red:#fca5a5; --line:#2b3c66;
+      --shadow:0 28px 80px rgba(0,0,0,.38); --radius:28px; --max:1180px;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:radial-gradient(circle at 10% -10%,#1c4d7a 0,transparent 33%),radial-gradient(circle at 90% 0,#53389e 0,transparent 34%),linear-gradient(180deg,var(--bg),#070b18 45%,#050711);color:var(--text);line-height:1.55;overflow-x:hidden}
+    body.presentation section{min-height:calc(100vh - 84px);display:flex;flex-direction:column;justify-content:center}
+    .progress{position:fixed;top:0;left:0;height:5px;width:0%;z-index:99;background:linear-gradient(90deg,var(--primary),var(--secondary),var(--green));box-shadow:0 0 28px rgba(110,231,249,.6)}
+    .topbar{position:sticky;top:5px;z-index:60;background:rgba(5,8,22,.76);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.09)}
+    .nav{max-width:var(--max);margin:auto;display:flex;align-items:center;gap:10px;padding:12px 16px;overflow:auto}.brand{font-weight:950;letter-spacing:-.03em;color:white;white-space:nowrap;margin-right:6px}.nav a,.nav button{white-space:nowrap;text-decoration:none;color:#dce7fb;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:9px 12px;font-weight:800;cursor:pointer}.nav a:hover,.nav button:hover{background:rgba(110,231,249,.13);border-color:rgba(110,231,249,.45)}
+    header{min-height:100vh;display:grid;place-items:center;padding:72px 18px 42px;position:relative}.hero{max-width:var(--max);display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center;width:100%}.kicker{display:inline-flex;gap:9px;align-items:center;border:1px solid rgba(110,231,249,.4);background:rgba(110,231,249,.1);color:#d9fbff;border-radius:999px;padding:10px 14px;font-weight:900}.hero h1{font-size:clamp(2.5rem,6.2vw,6rem);line-height:.96;margin:24px 0 18px;letter-spacing:-.075em}.hero p{font-size:clamp(1.15rem,2vw,1.52rem);color:var(--muted);max-width:760px}.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}.btn{border:0;border-radius:18px;padding:14px 18px;font-size:1rem;font-weight:950;cursor:pointer;text-decoration:none;display:inline-flex;gap:10px;align-items:center;background:linear-gradient(135deg,var(--primary),#8b5cf6);color:#06101f;box-shadow:0 14px 34px rgba(110,231,249,.18)}.btn.alt{background:#111a33;color:var(--text);border:1px solid rgba(255,255,255,.13);box-shadow:none}.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
+    .stage-card{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.12);border-radius:36px;padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}.stage-card:before{content:"";position:absolute;inset:-80px -80px auto auto;width:230px;height:230px;background:radial-gradient(circle,rgba(110,231,249,.22),transparent 62%)}.db-visual{min-height:440px;border-radius:28px;background:linear-gradient(160deg,#101a32,#0d1428);display:grid;place-items:center;position:relative;overflow:hidden}.node{position:absolute;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:10px 12px;font-weight:900;color:#eaf2ff;box-shadow:0 18px 40px rgba(0,0,0,.16)}.n1{left:28px;top:42px}.n2{right:32px;top:76px}.n3{left:42px;bottom:52px}.n4{right:38px;bottom:68px}.db-core{width:230px;height:230px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#263c70 0,#12203f 55%,#0a1020 100%);border:1px solid rgba(110,231,249,.28)}.db-core span{font-size:5rem}.db-lines{position:absolute;inset:0;opacity:.45;background:linear-gradient(90deg,transparent 49.7%,rgba(110,231,249,.28) 50%,transparent 50.3%),linear-gradient(0deg,transparent 49.7%,rgba(167,139,250,.22) 50%,transparent 50.3%)}
+    main{max-width:var(--max);margin:auto;padding:40px 18px 90px}section{margin:44px 0;padding:38px;border-radius:var(--radius);background:rgba(17,26,51,.78);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.2)}h2{font-size:clamp(2rem,3.5vw,3.25rem);line-height:1.05;margin:0 0 12px;letter-spacing:-.045em}h3{font-size:1.42rem;margin:24px 0 10px}.sub{color:var(--muted);font-size:1.12rem;max-width:910px;margin:0 0 26px}.grid{display:grid;gap:18px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.038));border:1px solid rgba(255,255,255,.115);border-radius:24px;padding:22px;position:relative;overflow:hidden}.card strong{color:#fff}.muted{color:var(--muted)}.tag{display:inline-flex;padding:7px 11px;border-radius:999px;background:rgba(110,231,249,.12);border:1px solid rgba(110,231,249,.35);font-weight:950;color:#d9fbff;font-size:.83rem}.metric{font-size:2.1rem;font-weight:950;letter-spacing:-.05em;margin:10px 0 0}.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);margin:24px 0}.timeline{display:grid;gap:12px}.time-row{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:16px;border-radius:20px;background:rgba(255,255,255,.048);border:1px solid rgba(255,255,255,.085)}.time{font-weight:950;color:var(--yellow)}
+    .prompt{border-left:5px solid var(--primary);background:rgba(110,231,249,.075);border-radius:18px;padding:20px;margin:18px 0}.prompt b{color:#d9fbff}.quote{font-size:clamp(1.4rem,2.8vw,2.6rem);line-height:1.14;letter-spacing:-.035em;font-weight:950}.cards-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.flow{padding:18px;border-radius:22px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11)}.flow .num{font-size:2rem;font-weight:950;color:var(--primary)}
+    .entity-bank,.drop-zone{display:flex;gap:10px;flex-wrap:wrap;min-height:86px;padding:14px;border-radius:20px;border:1px dashed rgba(110,231,249,.45);background:rgba(255,255,255,.04)}.drop-zone{align-content:flex-start}.chip{padding:10px 13px;border-radius:999px;background:#182847;border:1px solid #35537e;color:#eef6ff;font-weight:900;cursor:grab;user-select:none}.chip:active{cursor:grabbing}.chip.good{background:rgba(134,239,172,.17);border-color:rgba(134,239,172,.55)}.chip.bad{background:rgba(252,165,165,.15);border-color:rgba(252,165,165,.55)}.feedback{font-weight:950;min-height:30px;margin-top:10px}.ok{color:var(--green)}.no{color:var(--red)}
+    .quiz{display:grid;gap:12px}.option{padding:15px 17px;border-radius:17px;border:1px solid #31456f;background:#101c36;color:var(--text);font-weight:900;cursor:pointer;text-align:left;font-size:1rem}.option:hover{border-color:rgba(110,231,249,.6)}.option.correct{background:rgba(134,239,172,.16);border-color:rgba(134,239,172,.58)}.option.wrong{background:rgba(252,165,165,.15);border-color:rgba(252,165,165,.6)}
+    .erd{display:grid;grid-template-columns:1fr 84px 1fr 84px 1fr;gap:12px;align-items:center}.table-box{background:#0b152a;border:1px solid #36527f;border-radius:20px;overflow:hidden;box-shadow:0 16px 38px rgba(0,0,0,.18)}.t-head{padding:13px 15px;background:linear-gradient(90deg,#1c3c67,#27386a);font-weight:950}.table-box ul{margin:0;padding:13px 16px;list-style:none;color:#dbeafe}.table-box li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}.table-box li:last-child{border:0}.rel{text-align:center;color:var(--yellow);font-size:1.7rem;font-weight:950}.rel small{display:block;color:var(--muted);font-size:.75rem;line-height:1.15}
+    .schema{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.entity{background:rgba(255,255,255,.058);border:1px solid rgba(255,255,255,.11);border-radius:22px;overflow:hidden}.entity h4{margin:0;padding:13px 15px;background:rgba(110,231,249,.11);font-size:1.05rem}.entity p{margin:0;padding:14px 15px;color:#d9e5f6;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:.91rem}.sql-box{position:relative}pre{background:#050b16;border:1px solid #263b63;border-radius:22px;padding:20px;overflow:auto;color:#dff7ff;font-size:.95rem;line-height:1.58}.copy{position:absolute;top:10px;right:10px;background:#17294c;color:#fff;border:1px solid #3d5f91;border-radius:13px;padding:8px 11px;font-weight:950;cursor:pointer}.terminal{background:#050b16;border:1px solid #2c416a;border-radius:22px;padding:18px}.terminal input{width:100%;background:#0e1930;color:white;border:1px solid #334a76;border-radius:14px;padding:14px;font-size:1rem}.terminal-output{margin-top:12px;color:#dbeafe;min-height:70px}.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.11);font-weight:900;margin:4px}.checklist label{display:flex;gap:10px;align-items:flex-start;padding:13px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);margin:9px 0}.checklist input{transform:scale(1.2);margin-top:4px}.score{font-size:1.18rem;font-weight:950;color:#e8fff2}.footer{text-align:center;color:var(--muted);padding:34px 10px}.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:2px 7px}.hidden{display:none!important}
+    @media (max-width:930px){.hero,.two,.three,.four,.cards-flow,.schema{grid-template-columns:1fr}.erd{grid-template-columns:1fr}.rel{font-size:1.2rem}.time-row{grid-template-columns:1fr}.db-visual{min-height:360px}section{padding:26px}.node{position:static;margin:8px}.db-visual{display:flex;flex-direction:column;gap:8px}.db-lines{display:none}}
+    @media print{body{background:white;color:#111}.progress,.topbar,.actions,.copy,.terminal{display:none}header,section{min-height:auto;box-shadow:none;background:white;border:1px solid #ddd}.card,.flow,.entity{background:white;color:#111;border:1px solid #ddd}.muted,.sub{color:#333}.table-box,.terminal,pre{background:white;color:#111;border:1px solid #ddd}.t-head{background:#eee;color:#111}.chip,.option{color:#111;background:white}}
+  </style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<nav class="topbar">
+  <div class="nav">
+    <div class="brand">BD • Aula 1</div>
+    <a href="#visao">Visão</a><a href="#problema">Problema</a><a href="#entidades">Entidades</a><a href="#chaves">Chaves</a><a href="#cardinalidade">Cardinalidade</a><a href="#modelo">Modelo</a><a href="#sql">SQL</a><a href="#fechamento">Fechamento</a>
+    <button onclick="togglePresentation()">Modo apresentação</button><button onclick="window.print()">PDF</button>
+  </div>
+</nav>
+<header id="topo">
+  <div class="hero">
+    <div>
+      <span class="kicker">FIC/PRONATEC • Banco de Dados • Aula 1</span>
+      <h1>Do problema à modelagem do banco de dados</h1>
+      <p>Aprender banco de dados é desenvolver uma nova forma de pensar: transformar problemas reais em soluções organizadas, inteligentes e capazes de gerar conhecimento.</p>
+      <div class="actions"><a class="btn" href="#visao">Iniciar apresentação</a><a class="btn alt" href="#pratica">Abrir prática guiada</a></div>
+    </div>
+    <div class="stage-card">
+      <div class="db-visual">
+        <div class="db-lines"></div>
+        <div class="node n1">Problema real</div><div class="node n2">Regras de negócio</div><div class="node n3">Modelo lógico</div><div class="node n4">SQL</div>
+        <div class="db-core"><span>🛢️</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<section id="visao">
+  <span class="tag">Objetivo central</span>
+  <h2>Banco de dados começa antes do SQL.</h2>
+  <p class="sub">A proposta desta aula é desenvolver raciocínio de modelagem: compreender o cenário, identificar os dados relevantes, organizar as relações e só depois transformar essa estrutura em comandos.</p>
+  <div class="grid four cards-flow">
+    <div class="flow"><div class="num">01</div><strong>Entender</strong><p class="muted">Qual problema precisa ser resolvido?</p></div>
+    <div class="flow"><div class="num">02</div><strong>Representar</strong><p class="muted">Quais elementos existem no domínio?</p></div>
+    <div class="flow"><div class="num">03</div><strong>Relacionar</strong><p class="muted">Como esses elementos se conectam?</p></div>
+    <div class="flow"><div class="num">04</div><strong>Implementar</strong><p class="muted">Como isso vira tabela, chave e SQL?</p></div>
+  </div>
+  <div class="prompt"><div class="quote">“Tabelas mal pensadas geram consultas difíceis, dados repetidos e sistemas frágeis.”</div></div>
+</section>
+<section id="roteiro">
+  <span class="tag">Fluxo de condução</span>
+  <h2>Trilha executiva da apresentação</h2>
+  <p class="sub">Sequência progressiva, visual e participativa para sair do problema real, estruturar o raciocínio de modelagem e chegar à primeira tradução em SQL.</p>
+  <div class="timeline">
+    <div class="time-row"><div class="time">01</div><div><strong>Provocação inicial</strong><br><span class="muted">Por que um banco de dados bem feito não começa pelo comando CREATE TABLE?</span></div></div>
+    <div class="time-row"><div class="time">02</div><div><strong>Contexto do sistema acadêmico</strong><br><span class="muted">Apresentação do cenário, das necessidades de controle e das principais regras de negócio.</span></div></div>
+    <div class="time-row"><div class="time">03</div><div><strong>Entidades e atributos</strong><br><span class="muted">Separação entre objetos importantes do domínio e informações que precisam ser armazenadas.</span></div></div>
+    <div class="time-row"><div class="time">04</div><div><strong>Chaves primárias e estrangeiras</strong><br><span class="muted">Definição de identidade, vínculo, referência e integridade dos dados.</span></div></div>
+    <div class="time-row"><div class="time">05</div><div><strong>Cardinalidade</strong><br><span class="muted">Leitura das relações 1:1, 1:N e N:N aplicadas ao cenário acadêmico.</span></div></div>
+    <div class="time-row"><div class="time">06</div><div><strong>Modelo lógico</strong><br><span class="muted">Organização das tabelas, atributos e vínculos estruturais do banco.</span></div></div>
+    <div class="time-row"><div class="time">07</div><div><strong>Laboratório de consolidação</strong><br><span class="muted">Validação do modelo, revisão dos conceitos principais e preparação para a implementação em SQL.</span></div></div>
+  </div>
+</section>
+<section id="problema">
+  <span class="tag">Cenário-base</span>
+  <h2>Sistema acadêmico simples</h2>
+  <p class="sub">O domínio da aula envolve controle de cursos, disciplinas, matrículas, turmas, professores, notas e frequência.</p>
+  <div class="grid three">
+    <div class="card"><span class="tag">Pessoas</span><h3>Aluno e Professor</h3><p class="muted">Quem aprende, quem ministra, quais dados identificam cada pessoa e como elas participam do processo.</p></div>
+    <div class="card"><span class="tag">Estrutura acadêmica</span><h3>Curso, Disciplina e Turma</h3><p class="muted">Como a instituição organiza seus conteúdos, cargas horárias, períodos e ofertas.</p></div>
+    <div class="card"><span class="tag">Movimento</span><h3>Matrícula, Nota e Frequência</h3><p class="muted">Como registrar vínculo, desempenho e presença ao longo da jornada acadêmica.</p></div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid two">
+    <div class="card"><h3>Questões que movem a modelagem</h3><p><span class="pill">Quais dados precisam existir?</span><span class="pill">O que identifica cada registro?</span><span class="pill">Onde há repetição?</span><span class="pill">Quais regras ligam as informações?</span></p></div>
+    <div class="card"><h3>Regra mental</h3><p class="muted">Tudo que precisa ser controlado com independência tende a virar entidade. Tudo que descreve uma entidade tende a virar atributo. Tudo que conecta entidades precisa de relacionamento.</p></div>
+  </div>
+</section>
+<section id="entidades">
+  <span class="tag">Interação 1</span>
+  <h2>Entidade ou atributo?</h2>
+  <p class="sub">Arraste os itens que representam entidades para a área de resposta. A ideia é diferenciar o que vira tabela do que vira coluna.</p>
+  <div class="grid two">
+    <div class="card"><h3>Banco de itens</h3><div class="entity-bank" id="bank">
+      <span class="chip" draggable="true" data-type="entidade">Aluno</span><span class="chip" draggable="true" data-type="atributo">CPF</span><span class="chip" draggable="true" data-type="entidade">Professor</span><span class="chip" draggable="true" data-type="atributo">Telefone</span><span class="chip" draggable="true" data-type="entidade">Curso</span><span class="chip" draggable="true" data-type="atributo">Carga horária</span><span class="chip" draggable="true" data-type="entidade">Disciplina</span><span class="chip" draggable="true" data-type="entidade">Matrícula</span><span class="chip" draggable="true" data-type="entidade">Turma</span><span class="chip" draggable="true" data-type="entidade">Nota</span><span class="chip" draggable="true" data-type="entidade">Frequência</span><span class="chip" draggable="true" data-type="atributo">E-mail</span>
+    </div></div>
+    <div class="card"><h3>Entidades selecionadas</h3><div class="drop-zone" id="drop"></div><div id="dragFeedback" class="feedback"></div><button class="btn alt" onclick="checkEntities()">Validar seleção</button><button class="btn alt" onclick="resetDrag()">Reiniciar</button></div>
+  </div>
+</section>
+<section id="chaves">
+  <span class="tag">Conceito essencial</span>
+  <h2>Chaves: identidade e ligação entre tabelas</h2>
+  <p class="sub">Sem chave primária, o registro perde identidade. Sem chave estrangeira, o banco perde vínculo lógico entre os dados.</p>
+  <div class="grid three">
+    <div class="card"><span class="tag">PK</span><h3>Chave primária</h3><p class="muted">Identifica de forma única cada linha da tabela. Exemplo: <strong>aluno.id_aluno</strong>.</p></div>
+    <div class="card"><span class="tag">FK</span><h3>Chave estrangeira</h3><p class="muted">Aponta para a chave primária de outra tabela. Exemplo: <strong>matricula.id_aluno</strong>.</p></div>
+    <div class="card"><span class="tag">Integridade</span><h3>Coerência</h3><p class="muted">Impede vínculos quebrados, como uma matrícula sem aluno correspondente.</p></div>
+  </div>
+  <div class="prompt"><b>Frase de impacto:</b> uma chave primária responde “quem é este registro?”; uma chave estrangeira responde “a quem este registro está ligado?”.</div>
+</section>
+<section id="cardinalidade">
+  <span class="tag">Interação 2</span>
+  <h2>Cardinalidade aplicada</h2>
+  <p class="sub">A cardinalidade define quantas ocorrências de uma entidade podem se relacionar com outra.</p>
+  <div class="erd">
+    <div class="table-box"><div class="t-head">Curso</div><ul><li>id_curso PK</li><li>nome</li><li>carga_horaria</li></ul></div>
+    <div class="rel">1:N<small>um curso possui várias disciplinas</small></div>
+    <div class="table-box"><div class="t-head">Disciplina</div><ul><li>id_disciplina PK</li><li>id_curso FK</li><li>nome</li></ul></div>
+    <div class="rel">N:N<small>resolvido por matrícula</small></div>
+    <div class="table-box"><div class="t-head">Aluno</div><ul><li>id_aluno PK</li><li>nome</li><li>cpf</li></ul></div>
+  </div>
+  <div class="grid two">
+    <div class="card quiz" data-answer="1:N"><h3>Checkpoint</h3><p>Um curso pode ter várias disciplinas, mas cada disciplina pertence a um curso. Qual é a relação?</p><button class="option">1:1</button><button class="option">1:N</button><button class="option">N:N</button><div class="feedback"></div></div>
+    <div class="card quiz" data-answer="N:N"><h3>Checkpoint</h3><p>Um aluno pode cursar vários cursos, e um curso pode ter vários alunos. Qual é a relação conceitual?</p><button class="option">1:1</button><button class="option">1:N</button><button class="option">N:N</button><div class="feedback"></div></div>
+  </div>
+</section>
+<section id="modelo">
+  <span class="tag">Modelo lógico</span>
+  <h2>Estrutura conceitual consolidada</h2>
+  <p class="sub">A partir do cenário, o modelo lógico organiza as entidades em tabelas e explicita os principais atributos.</p>
+  <div class="schema">
+    <div class="entity"><h4>Aluno</h4><p>id_aluno PK<br>nome<br>cpf<br>data_nascimento<br>telefone<br>email<br>cidade</p></div>
+    <div class="entity"><h4>Professor</h4><p>id_professor PK<br>nome<br>cpf<br>email<br>telefone<br>especialidade</p></div>
+    <div class="entity"><h4>Curso</h4><p>id_curso PK<br>nome<br>carga_horaria<br>modalidade<br>ativo</p></div>
+    <div class="entity"><h4>Disciplina</h4><p>id_disciplina PK<br>id_curso FK<br>nome<br>carga_horaria</p></div>
+    <div class="entity"><h4>Matrícula</h4><p>id_matricula PK<br>id_aluno FK<br>id_curso FK<br>data_matricula<br>status</p></div>
+    <div class="entity"><h4>Turma</h4><p>id_turma PK<br>id_disciplina FK<br>id_professor FK<br>semestre<br>ano</p></div>
+    <div class="entity"><h4>Nota</h4><p>id_nota PK<br>id_matricula FK<br>id_disciplina FK<br>nota1<br>nota2<br>nota_final</p></div>
+    <div class="entity"><h4>Frequência</h4><p>id_frequencia PK<br>id_matricula FK<br>id_disciplina FK<br>data_aula<br>presenca</p></div>
+  </div>
+</section>
+<section id="sql">
+  <span class="tag">Ponte para SQL</span>
+  <h2>O modelo começa a virar comando</h2>
+  <p class="sub">O SQL abaixo é uma primeira tradução do raciocínio de modelagem para estrutura física de banco de dados.</p>
+  <div class="sql-box"><button class="copy" onclick="copySql()">Copiar SQL</button><pre id="sqlcode">CREATE DATABASE sistema_academico;
+USE sistema_academico;
+
+CREATE TABLE aluno (
+  id_aluno INT PRIMARY KEY AUTO_INCREMENT,
+  nome VARCHAR(100) NOT NULL,
+  cpf CHAR(11) UNIQUE NOT NULL,
+  data_nascimento DATE,
+  telefone VARCHAR(20),
+  email VARCHAR(100),
+  cidade VARCHAR(80)
+);
+
+CREATE TABLE curso (
+  id_curso INT PRIMARY KEY AUTO_INCREMENT,
+  nome VARCHAR(100) NOT NULL,
+  carga_horaria INT NOT NULL,
+  modalidade VARCHAR(30),
+  ativo BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE disciplina (
+  id_disciplina INT PRIMARY KEY AUTO_INCREMENT,
+  id_curso INT NOT NULL,
+  nome VARCHAR(100) NOT NULL,
+  carga_horaria INT NOT NULL,
+  FOREIGN KEY (id_curso) REFERENCES curso(id_curso)
+);
+
+CREATE TABLE matricula (
+  id_matricula INT PRIMARY KEY AUTO_INCREMENT,
+  id_aluno INT NOT NULL,
+  id_curso INT NOT NULL,
+  data_matricula DATE NOT NULL,
+  status VARCHAR(30),
+  FOREIGN KEY (id_aluno) REFERENCES aluno(id_aluno),
+  FOREIGN KEY (id_curso) REFERENCES curso(id_curso)
+);</pre></div>
+  <div class="terminal" id="pratica"><h3>Miniconsolide o conceito</h3><p class="muted">Digite uma das palavras: <span class="kbd">entidade</span>, <span class="kbd">atributo</span>, <span class="kbd">pk</span>, <span class="kbd">fk</span>, <span class="kbd">cardinalidade</span>.</p><input id="termInput" placeholder="Digite um conceito e pressione Enter"><div class="terminal-output" id="termOutput"></div></div>
+</section>
+<section id="fechamento">
+  <span class="tag">Encerramento</span>
+  <h2>Síntese da aula</h2>
+  <p class="sub">A modelagem transforma uma realidade desorganizada em estrutura confiável para armazenamento, consulta e tomada de decisão.</p>
+  <div class="grid two">
+    <div class="card checklist"><h3>Checklist de aprendizagem</h3><label><input type="checkbox"> Diferenciar entidade de atributo</label><label><input type="checkbox"> Entender chave primária e chave estrangeira</label><label><input type="checkbox"> Reconhecer cardinalidade 1:1, 1:N e N:N</label><label><input type="checkbox"> Visualizar o caminho do problema ao SQL</label><p class="score" id="checkScore">0 de 4 itens marcados</p></div>
+    <div class="card"><h3>Mensagem final</h3><p class="quote">Banco de dados não é apenas comando. É raciocínio, organização e representação da realidade.</p><p class="muted">Próxima etapa: transformar esse modelo em comandos SQL completos, executar as tabelas e realizar consultas práticas.</p></div>
+  </div>
+</section>
+</main>
+<footer class="footer">Apresentação web interativa • Banco de Dados • FIC/PRONATEC</footer>
+<script>
+const progress=document.getElementById('progress');window.addEventListener('scroll',()=>{const h=document.documentElement;progress.style.width=((h.scrollTop)/(h.scrollHeight-h.clientHeight)*100)+'%'});
+function togglePresentation(){document.body.classList.toggle('presentation')}
+let dragged=null;document.querySelectorAll('.chip').forEach(ch=>{ch.addEventListener('dragstart',e=>{dragged=ch;});});['drop','bank'].forEach(id=>{const z=document.getElementById(id);z.addEventListener('dragover',e=>e.preventDefault());z.addEventListener('drop',e=>{e.preventDefault();if(dragged)z.appendChild(dragged);});});
+function checkEntities(){const chips=[...document.querySelectorAll('#drop .chip')];let wrong=chips.filter(c=>c.dataset.type!=='entidade').length;chips.forEach(c=>{c.classList.remove('good','bad');c.classList.add(c.dataset.type==='entidade'?'good':'bad')});const fb=document.getElementById('dragFeedback');const total=chips.filter(c=>c.dataset.type==='entidade').length;if(chips.length===0){fb.textContent='Selecione ao menos uma opção.';fb.className='feedback no';return}if(wrong===0&&total>=7){fb.textContent='Excelente: as principais entidades do sistema acadêmico foram selecionadas.';fb.className='feedback ok'}else if(wrong===0){fb.textContent='Bom caminho. Ainda há entidades importantes que podem ser adicionadas.';fb.className='feedback ok'}else{fb.textContent='Há atributos misturados com entidades. Revise os itens destacados.';fb.className='feedback no'}}
+function resetDrag(){document.querySelectorAll('.chip').forEach(c=>{c.classList.remove('good','bad');document.getElementById('bank').appendChild(c)});document.getElementById('dragFeedback').textContent=''}
+document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.option').forEach(btn=>{btn.addEventListener('click',()=>{q.querySelectorAll('.option').forEach(b=>b.classList.remove('correct','wrong'));const fb=q.querySelector('.feedback');if(btn.textContent.trim()===q.dataset.answer){btn.classList.add('correct');fb.textContent='Correto. Essa leitura de cardinalidade está coerente com o cenário.';fb.className='feedback ok'}else{btn.classList.add('wrong');fb.textContent='Revise a quantidade de ocorrências possíveis entre as entidades.';fb.className='feedback no'}})})});
+function copySql(){navigator.clipboard.writeText(document.getElementById('sqlcode').innerText);alert('SQL copiado.');}
+const defs={entidade:'Entidade é algo relevante do domínio que precisa ser controlado. Em geral, vira tabela.',atributo:'Atributo é uma característica da entidade. Em geral, vira coluna.',pk:'PK é a chave primária: identifica unicamente cada registro.',fk:'FK é a chave estrangeira: cria vínculo com outra tabela.',cardinalidade:'Cardinalidade indica quantas ocorrências de uma entidade se relacionam com outra: 1:1, 1:N ou N:N.'};
+document.getElementById('termInput').addEventListener('keydown',e=>{if(e.key==='Enter'){const v=e.target.value.toLowerCase().trim();document.getElementById('termOutput').innerHTML=defs[v]?'<strong>'+v.toUpperCase()+':</strong> '+defs[v]:'Conceito não encontrado. Tente: entidade, atributo, pk, fk ou cardinalidade.';}});
+const checks=document.querySelectorAll('.checklist input');checks.forEach(c=>c.addEventListener('change',()=>{document.getElementById('checkScore').textContent=[...checks].filter(x=>x.checked).length+' de 4 itens marcados'}));
+</script>
+</body>
+</html>
